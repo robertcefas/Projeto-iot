@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Home — Painel da Casa Inteligente</title>
+<style>
+:root{
+  --bg:#0b0f15;--panel:#121821;--panel2:#18202b;--line:#232d3b;--txt:#e7edf4;--mut:#8a97a8;
+  --acc:#4f8cff;--ok:#2ecc8f;--warn:#f5a524;--hot:#ff6161;--cool:#47b8ff;--lamp:#ffd36b;--r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",Inter,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 24px 40px}
+
+/* topo */
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.3px}
+.logo svg{width:34px;height:34px}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--mut);letter-spacing:0}
+.spacer{flex:1}
+.clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:600}
+.clock small{display:block;font-size:12px;font-weight:400;color:var(--mut);text-align:right}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;transition:.15s}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.on{background:rgba(79,140,255,.18);border-color:var(--acc);color:#cfe0ff}
+
+/* cenas */
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.scene{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);text-align:left;transition:.15s}
+.scene:hover{border-color:var(--acc);transform:translateY(-1px)}
+.scene .ic{font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--panel2)}
+.scene b{display:block}.scene span{font-size:12px;color:var(--mut)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.kpi .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi .v small{font-size:14px;color:var(--mut);font-weight:400}
+.kpi .s{font-size:12px;color:var(--mut)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.ch{display:flex;align-items:center;gap:10px}
+.ch h2{font-size:15px;font-weight:600}
+.ch .sub{font-size:12px;color:var(--mut)}
+.ch .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-size:17px}
+.ch .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--panel2);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:rgba(46,204,143,.4);background:rgba(46,204,143,.08)}
+.tag.hot{color:var(--hot);border-color:rgba(255,97,97,.4);background:rgba(255,97,97,.08)}
+.tag.cool{color:var(--cool);border-color:rgba(71,184,255,.4);background:rgba(71,184,255,.08)}
+.tag.warn{color:var(--warn);border-color:rgba(245,165,36,.4);background:rgba(245,165,36,.08)}
+.row{display:flex;align-items:center;gap:10px}
+.mut{color:var(--mut);font-size:12px}
+.big{font-size:44px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1}
+.big small{font-size:18px;color:var(--mut);font-weight:400}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;padding:6px 8px;border-radius:7px;font-size:12px;color:var(--mut)}
+.seg button.on{background:var(--acc);color:#fff}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:18px}
+.stepper button:hover{border-color:var(--acc)}
+.stepper .val{min-width:74px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.sec{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sec h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* switch */
+.sw{position:relative;width:44px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#2a3444;border-radius:99px;transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#c9d3df;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px);background:#fff}
+
+/* range */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:#2a3444;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer}
+input[type=range]:disabled{opacity:.35}
+input[type=time]{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px;font:inherit;color-scheme:dark}
+
+/* planta */
+#planta{width:100%;height:auto;display:block}
+#planta .room{cursor:pointer}
+#planta .room:hover .base{stroke:var(--acc)}
+#planta text{fill:var(--txt);font-size:13px;pointer-events:none}
+#planta .t2{fill:var(--mut);font-size:11px}
+
+/* luzes */
+.lights{display:flex;flex-direction:column;gap:8px}
+.light{display:grid;grid-template-columns:28px 1fr 44px 1.3fr 42px;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.bulb{width:26px;height:26px;border-radius:50%;background:#2a3444;transition:.3s}
+.light .pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:12px}
+.garage-extra{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line);font-size:12px}
+
+/* barras/gauges */
+.bar{height:8px;background:#2a3444;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cool),var(--acc));border-radius:9px;transition:width .6s}
+.bar.hot i{background:linear-gradient(90deg,var(--warn),var(--hot))}
+.gauge{position:relative;width:150px;height:150px;flex:none}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.gauge .center b{font-size:30px;font-variant-numeric:tabular-nums}
+.gauge .center span{display:block;font-size:11px;color:var(--mut)}
+.spark{width:100%;height:60px}
+
+/* cortinas */
+.curtain{display:flex;gap:12px;align-items:center}
+.win{width:70px;height:52px;border-radius:6px;background:linear-gradient(#5aa0ff,#9ed0ff);position:relative;overflow:hidden;flex:none;border:2px solid #3a4658}
+.win.night{background:linear-gradient(#0e1a33,#253a66)}
+.win .cl,.win .cr{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(90deg,#c9b38f 0 4px,#b49c77 4px 8px);transition:width .8s}
+.win .cl{left:0}.win .cr{right:0}
+
+/* console */
+.console{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.log{background:#070a0f;border:1px solid var(--line);border-radius:12px;height:260px;overflow:auto;font:12px/1.5 Consolas,"Cascadia Mono",monospace;padding:8px}
+.log .e{padding:5px 8px;border-radius:6px;display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:start}
+.log .e:nth-child(odd){background:rgba(255,255,255,.02)}
+.log .tm{color:#5d6b7e}
+.log .tp{color:#7fb0ff}
+.log .in .tp{color:#6fe0b0}
+.log .ev .tp{color:var(--warn)}
+.log code{color:#cfd8e3;word-break:break-all;white-space:pre-wrap}
+.log .cp{opacity:.5;border:0;background:none;font-size:11px;color:var(--mut)}
+.log .cp:hover{opacity:1;color:var(--acc)}
+
+/* toast */
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:9}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;border-radius:10px;min-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:in .25s}
+.toast.warn{border-left-color:var(--warn)}.toast.ok{border-left-color:var(--ok)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:1150px){.c4,.c5,.c7,.c6,.c8{grid-column:span 12}.kpis{grid-template-columns:repeat(3,1fr)}.scenes{grid-template-columns:repeat(2,1fr)}.console{grid-template-columns:1fr}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.light{grid-template-columns:26px 1fr 44px;}.light input[type=range]{grid-column:1/-1}.light .pct{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="#2ecc8f"/></linearGradient></defs><path d="M20 4 4 17v19h12V25h8v11h12V17Z" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="17" r="3" fill="#ffd36b"/></svg>
+    <div>Lumen Home<small>Residência de Shock · Painel de controle</small></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill" title="Canal de comunicação com o hub IoT (ESP32)"><span class="dot" id="connDot"></span><span id="connTxt">Modo simulação · hub virtual</span></div>
+  <button class="btn" id="btnSerial" title="Conecta a um ESP32 real pela USB (Chrome/Edge)">🔌 Conectar ESP32 (USB)</button>
+  <div class="clock"><span id="clk">--:--</span><small id="dt">—</small></div>
+</header>
+
+<section class="scenes">
+  <button class="scene" data-cena="chegar"><span class="ic">🏠</span><div><b>Cheguei em casa</b><span>Luzes, clima e cortinas</span></div></button>
+  <button class="scene" data-cena="cinema"><span class="ic">🎬</span><div><b>Modo cinema</b><span>Sala escura, luz a 15%</span></div></button>
+  <button class="scene" data-cena="dormir"><span class="ic">🌙</span><div><b>Hora de dormir</b><span>Apaga tudo, fecha cortinas</span></div></button>
+  <button class="scene" data-cena="sair"><span class="ic">🔒</span><div><b>Sair de casa</b><span>Desliga todos os aparelhos</span></div></button>
+</section>
+
+<section class="kpis">
+  <div class="kpi"><div class="l">Temperatura interna <span>🌡️</span></div><div class="v" id="kTemp">--<small> °C</small></div><div class="s">Sensor DHT22 · sala</div></div>
+  <div class="kpi"><div class="l">Umidade <span>💧</span></div><div class="v" id="kUmid">--<small> %</small></div><div class="s" id="kUmidS">—</div></div>
+  <div class="kpi"><div class="l">Temperatura externa <span>☀️</span></div><div class="v" id="kExt">--<small> °C</small></div><div class="s">Estação meteorológica</div></div>
+  <div class="kpi"><div class="l">Luminosidade externa <span>🔆</span></div><div class="v" id="kLux">--<small> lux</small></div><div class="s">Sensor LDR · fachada</div></div>
+  <div class="kpi"><div class="l">Consumo agora <span>⚡</span></div><div class="v" id="kPot">--<small> W</small></div><div class="s" id="kEn">Hoje: -- kWh</div></div>
+  <div class="kpi"><div class="l">Dispositivos ativos <span>📟</span></div><div class="v" id="kAtivos">--<small> / 11</small></div><div class="s" id="kAlert">Tudo funcionando</div></div>
+</section>
+
+<section class="grid">
+
+  <!-- PLANTA -->
+  <div class="card c7">
+    <div class="ch"><span class="ic">🗺️</span><div><h2>Planta da casa</h2><div class="sub">Clique em um cômodo para acender/apagar a luz</div></div>
+      <div class="right"><span class="tag" id="tagPresenca">Garagem: sem movimento</span></div></div>
+    <svg id="planta" viewBox="0 0 600 360"></svg>
+  </div>
+
+  <!-- AR -->
+  <div class="card c5" id="cardAr">
+    <div class="ch"><span class="ic">❄️</span><div><h2>Ar-condicionado central</h2><div class="sub">Controle geral de climatização</div></div>
+      <div class="right"><span class="tag" id="arStatus">—</span><label class="sw"><input type="checkbox" id="arOn"><span></span></label></div></div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div class="mut">Temperatura ambiente</div><div class="big" id="arTemp">--<small>°C</small></div></div>
+      <div style="text-align:right"><div class="mut">Ajustar para</div>
+        <div class="stepper"><button id="arMenos">−</button><div class="val" id="arSet">23 °C</div><button id="arMais">+</button></div></div>
+    </div>
+    <svg class="spark" id="arSpark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+    <div><div class="mut" style="margin-bottom:6px">Modo</div>
+      <div class="seg" id="arModo"><button data-v="auto">Automático</button><button data-v="frio">❄ Resfriar</button><button data-v="quente">🔥 Aquecer</button><button data-v="ventilar">🌀 Ventilar</button></div></div>
+    <div><div class="mut" style="margin-bottom:6px">Ventilação</div>
+      <div class="seg" id="arVent"><button data-v="auto">Auto</button><button data-v="baixa">Baixa</button><button data-v="media">Média</button><button data-v="alta">Alta</button></div></div>
+  </div>
+
+  <!-- LUZES -->
+  <div class="card c6">
+    <div class="ch"><span class="ic">💡</span><div><h2>Iluminação</h2><div class="sub">Liga/desliga e intensidade por cômodo</div></div>
+      <div class="right"><button class="btn sm" id="luzesTodas">Apagar todas</button></div></div>
+    <div class="lights" id="lights"></div>
+  </div>
+
+  <!-- CORTINAS -->
+  <div class="card c6">
+    <div class="ch"><span class="ic">🪟</span><div><h2>Cortinas motorizadas</h2><div class="sub">Abertura manual e programação automática</div></div>
+      <div class="right"><span class="tag" id="cortProx">—</span></div></div>
+    <div id="curtains" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="sec">
+      <h3>⏰ Programação automática <label class="sw" style="margin-left:auto"><input type="checkbox" id="agAtivo"><span></span></label></h3>
+      <div class="row" style="flex-wrap:wrap;gap:16px">
+        <label class="row mut">Abrir às <input type="time" id="agAbrir"></label>
+        <label class="row mut">Fechar às <input type="time" id="agFechar"></label>
+        <button class="btn sm pri" id="agSalvar">Salvar horário</button>
+      </div>
+      <div class="mut">A programação é enviada ao hub e executada por ele, mesmo se este painel estiver fechado.</div>
+    </div>
+  </div>
+
+  <!-- BANHEIRO -->
+  <div class="card c6">
+    <div class="ch"><span class="ic">🛁</span><div><h2>Banheiro · Chuveiro e banheira</h2><div class="sub">Válvula de água e aquecimento</div></div>
+      <div class="right"><span class="tag" id="aguaFlow">Água: 0 L/min</span></div></div>
+    <div class="split">
+      <div class="sec">
+        <h3>🚿 Chuveiro <span class="tag" id="chStatus" style="margin-left:auto">Fechado</span></h3>
+        <div class="row" style="justify-content:space-between"><div><div class="mut">Água agora</div><div style="font-size:28px;font-weight:650" id="chTemp">--°C</div></div>
+          <button class="btn pri" id="chBtn">Abrir água</button></div>
+        <div><div class="row" style="justify-content:space-between"><span class="mut">Temperatura desejada</span><b id="chAlvoTxt">38 °C</b></div>
+          <input type="range" id="chAlvo" min="25" max="45" step="1"></div>
+      </div>
+      <div class="sec">
+        <h3>🛁 Banheira <span class="tag" id="baStatus" style="margin-left:auto">Vazia</span></h3>
+        <div class="row" style="justify-content:space-between"><div><div class="mut">Nível · água</div><div style="font-size:28px;font-weight:650"><span id="baNivel">0</span>% · <span id="baTemp">--</span>°C</div></div>
+          <button class="btn pri" id="baBtn">Encher</button></div>
+        <div class="bar"><i id="baBar" style="width:0"></i></div>
+        <div><div class="row" style="justify-content:space-between"><span class="mut">Temperatura desejada</span><b id="baAlvoTxt">37 °C</b></div>
+          <input type="range" id="baAlvo" min="25" max="42" step="1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORNO -->
+  <div class="card c6">
+    <div class="ch"><span class="ic">🔥</span><div><h2>Forno inteligente</h2><div class="sub">Cozinha · aquecimento e timer</div></div>
+      <div class="right"><span class="tag" id="foStatus">Desligado</span><label class="sw"><input type="checkbox" id="foOn"><span></span></label></div></div>
+    <div class="row" style="gap:22px;align-items:center;flex-wrap:wrap">
+      <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#2a3444" stroke-width="9" stroke-dasharray="198 264" stroke-linecap="round"/><circle id="foArc" cx="50" cy="50" r="42" fill="none" stroke="url(#gHot)" stroke-width="9" stroke-dasharray="0 264" stroke-linecap="round"/><defs><linearGradient id="gHot"><stop offset="0" stop-color="#f5a524"/><stop offset="1" stop-color="#ff6161"/></linearGradient></defs></svg>
+        <div class="center"><div><b id="foTemp">25</b><span>°C no interior</span></div></div></div>
+      <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:12px">
+        <div class="row" style="justify-content:space-between"><span class="mut">Temperatura alvo</span>
+          <div class="stepper"><button id="foMenos">−</button><div class="val" id="foAlvo">180 °C</div><button id="foMais">+</button></div></div>
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="mut">Timer</span>
+          <div class="row" id="foTimers"><button class="btn sm" data-t="15">15 min</button><button class="btn sm" data-t="30">30 min</button><button class="btn sm" data-t="45">45 min</button><button class="btn sm" data-t="0">Sem timer</button></div></div>
+        <div class="row" style="justify-content:space-between"><span class="mut">Tempo restante</span><b id="foRest">—</b></div>
+        <div class="bar hot"><i id="foBar" style="width:0"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSOLE -->
+  <div class="card c12">
+    <div class="ch"><span class="ic">🛰️</span><div><h2>Comunicação com o hub IoT</h2><div class="sub">Mensagens JSON trocadas com o ESP32 · tópicos MQTT <code>casa/&lt;dispositivo&gt;/cmd</code> e <code>casa/hub/telemetria</code></div></div>
+      <div class="right"><button class="btn sm" id="logLimpar">Limpar</button></div></div>
+    <div class="console">
+      <div><div class="mut" style="margin-bottom:6px">⬆ Comandos enviados (painel → hub) · copie e cole no Serial Monitor do Wokwi para testar</div><div class="log" id="logOut"></div></div>
+      <div><div class="mut" style="margin-bottom:6px">⬇ Telemetria e eventos recebidos (hub → painel)</div><div class="log" id="logIn"></div></div>
+    </div>
+  </div>
+
+</section>
+</div>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   Lumen Home — Painel do cliente
+   Estrutura:
+   1) Estado da casa (S)
+   2) Gateway de comunicação (simulação | Web Serial | MQTT)
+   3) enviar() -> monta o comando JSON e publica
+   4) Simulador do hub (gera dados fictícios de sensores enquanto não há hardware)
+   5) Renderização da interface
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const COMODOS = {sala:'Sala de estar', cozinha:'Cozinha', quarto:'Quarto', banheiro:'Banheiro', garagem:'Garagem'};
+const CORTINAS = {sala:'Sala de estar', quarto:'Quarto'};
+
+/* ---------- 1) ESTADO ---------- */
+const S = {
+  ar:{ligado:true, modo:'auto', setpoint:23, vent:'auto', temp:26.8, umid:61},
+  ext:{temp:31.2, lux:0},
+  luzes:{
+    sala:{on:true,int:70}, cozinha:{on:true,int:85}, quarto:{on:false,int:40}, banheiro:{on:false,int:60},
+    garagem:{on:false,int:100,auto:true,presenca:false,ultimo:null,desligaEm:0}
+  },
+  chuveiro:{ligado:false, alvo:38, temp:24},
+  banheira:{enchendo:false, alvo:37, temp:24, nivel:0},
+  forno:{ligado:false, alvo:180, temp:25, timer:0, fim:0, preaquecido:false},
+  cortinas:{sala:{alvo:100,pos:100}, quarto:{alvo:30,pos:30}},
+  agenda:{ativo:true, abrir:'06:30', fechar:'18:30', ultimo:''},
+  energiaHoje:6.42, hist:[]
+};
+let seq = 0;
+
+/* ---------- 2) GATEWAY ---------- */
+const gateway = {
+  modo:'simulacao', // 'simulacao' | 'serial' | 'mqtt'
+  port:null, writer:null,
+
+  publicar(topico, msg){
+    logMsg('out', topico, msg);
+    if(this.modo === 'serial' && this.writer){
+      // O firmware lê uma linha JSON por comando (ver iot/sketch.ino)
+      this.writer.write(new TextEncoder().encode(JSON.stringify(msg) + '\n'));
+    }
+    if(this.modo === 'mqtt' && this.cliente){
+      this.cliente.publish(topico, JSON.stringify(msg), {qos:1});
+    }
+  },
+
+  /* MQTT pela internet (Wi-Fi). Uso:
+       abrir index.html?mqtt=wss://broker.hivemq.com:8884/mqtt
+     ou, no console do navegador: gateway.conectarMQTT('wss://...', {username:'...', password:'...'}) */
+  async conectarMQTT(url, opcoes = {}){
+    if(!window.mqtt){
+      await new Promise((ok, erro) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/mqtt@5/dist/mqtt.min.js';
+        s.onload = ok; s.onerror = () => erro(new Error('não foi possível baixar o mqtt.js'));
+        document.head.appendChild(s);
+      }).catch(e => toast('MQTT: ' + e.message, 'warn'));
+      if(!window.mqtt) return;
+    }
+    this.cliente = mqtt.connect(url, opcoes);
+    this.cliente.on('connect', () => {
+      this.modo = 'mqtt';
+      this.cliente.subscribe('casa/hub/#');
+      atualizarConexao();
+      toast('Conectado ao broker MQTT. Aguardando o hub ESP32…', 'ok');
+      enviar('sistema', 'sincronizar_hora', horaAtual());
+    });
+    this.cliente.on('message', (t, payload) => { try{ receber(t, JSON.parse(payload.toString())); }catch(_){} });
+    this.cliente.on('error', e => toast('MQTT: ' + e.message, 'warn'));
+    this.cliente.on('close', () => { if(this.modo === 'mqtt'){ this.modo = 'simulacao'; atualizarConexao(); } });
+  },
+
+  async conectarSerial(){
+    if(!('serial' in navigator)){ toast('Seu navegador não suporta Web Serial. Use Chrome ou Edge.', 'warn'); return; }
+    try{
+      this.port = await navigator.serial.requestPort();
+      await this.port.open({baudRate:115200});
+      this.writer = this.port.writable.getWriter();
+      this.modo = 'serial';
+      atualizarConexao();
+      toast('ESP32 conectado pela USB. Telemetria real ativada.', 'ok');
+      enviar('sistema', 'sincronizar_hora', horaAtual());
+      this.lerSerial();
+    }catch(e){ toast('Conexão cancelada: ' + e.message, 'warn'); }
+  },
+
+  async lerSerial(){
+    const dec = new TextDecoderStream();
+    this.port.readable.pipeTo(dec.writable);
+    const reader = dec.readable.getReader();
+    let buf = '';
+    try{
+      while(true){
+        const {value, done} = await reader.read();
+        if(done) break;
+        buf += value;
+        let i;
+        while((i = buf.indexOf('\n')) >= 0){
+          const linha = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if(linha.startsWith('{')){ try{ const m = JSON.parse(linha); receber(m.topico || 'casa/hub/telemetria', m); }catch(_){} }
+        }
+      }
+    }catch(e){ toast('Conexão USB perdida.', 'warn'); }
+    this.modo = 'simulacao'; this.writer = null; atualizarConexao();
+  }
+};
+
+/* Mensagens que chegam do hub (telemetria real ou simulada) */
+function receber(topico, m){
+  logMsg(m.tipo === 'evento' ? 'ev' : 'in', topico, m);
+  if(m.tipo === 'evento'){ toast(m.mensagem, 'warn'); return; }
+  if(m.tipo !== 'telemetria' || gateway.modo === 'simulacao') return;
+  // Hardware real: os valores dos sensores substituem os simulados
+  if(m.temp != null) S.ar.temp = m.temp;
+  if(m.umid != null) S.ar.umid = m.umid;
+  if(m.lux != null) S.ext.lux = m.lux;
+  if(m.presenca_garagem != null) S.luzes.garagem.presenca = m.presenca_garagem;
+  if(m.forno_temp != null) S.forno.temp = m.forno_temp;
+  if(m.chuveiro_temp != null) S.chuveiro.temp = m.chuveiro_temp;
+  if(m.banheira_nivel != null) S.banheira.nivel = m.banheira_nivel;
+  if(m.banheira_temp != null) S.banheira.temp = m.banheira_temp;
+  if(m.cortina_sala != null) S.cortinas.sala.pos = m.cortina_sala;
+  if(m.cortina_quarto != null) S.cortinas.quarto.pos = m.cortina_quarto;
+}
+
+/* ---------- 3) COMANDOS ---------- */
+function enviar(dispositivo, acao, valor, comodo){
+  const msg = {id: ++seq, origem:'painel', dispositivo, acao, valor};
+  if(comodo) msg.comodo = comodo;
+  msg.ts = new Date().toISOString();
+  gateway.publicar(`casa/${dispositivo}/cmd`, msg);
+  aplicar(msg); // atualização otimista da interface
+  render();
+}
+
+function aplicar({dispositivo:d, acao:a, valor:v, comodo:c}){
+  if(d === 'ar'){
+    if(a === 'energia') S.ar.ligado = v;
+    if(a === 'setpoint') S.ar.setpoint = v;
+    if(a === 'modo') S.ar.modo = v;
+    if(a === 'ventilacao') S.ar.vent = v;
+  }
+  if(d === 'luzes'){
+    const L = S.luzes[c];
+    if(a === 'energia'){ L.on = v; if(c === 'garagem') L.desligaEm = 0; }
+    if(a === 'intensidade'){ L.int = v; if(v > 0) L.on = true; }
+    if(a === 'sensor_auto') L.auto = v;
+  }
+  if(d === 'chuveiro'){ if(a === 'energia') S.chuveiro.ligado = v; if(a === 'temperatura') S.chuveiro.alvo = v; }
+  if(d === 'banheira'){ if(a === 'encher') S.banheira.enchendo = v; if(a === 'esvaziar'){ S.banheira.enchendo = false; S.banheira.nivel = 0; } if(a === 'temperatura') S.banheira.alvo = v; }
+  if(d === 'forno'){
+    if(a === 'energia'){ S.forno.ligado = v; S.forno.preaquecido = false; if(!v){ S.forno.fim = 0; S.forno.timer = 0; } }
+    if(a === 'temperatura'){ S.forno.alvo = v; S.forno.preaquecido = false; }
+    if(a === 'timer'){ S.forno.timer = v; S.forno.fim = v ? Date.now() + v * 60000 : 0; if(v) S.forno.ligado = true; }
+  }
+  if(d === 'cortinas'){
+    if(a === 'posicao') S.cortinas[c].alvo = v;
+    if(a === 'agenda') Object.assign(S.agenda, v);
+  }
+}
+
+const CENAS = {
+  chegar:{nome:'Cheguei em casa', cmds:[['luzes','intensidade',80,'sala'],['luzes','intensidade',60,'cozinha'],['ar','energia',true],['ar','setpoint',23],['cortinas','posicao',100,'sala']]},
+  cinema:{nome:'Modo cinema', cmds:[['luzes','intensidade',15,'sala'],['luzes','energia',false,'cozinha'],['cortinas','posicao',0,'sala'],['ar','setpoint',22]]},
+  dormir:{nome:'Hora de dormir', cmds:[['luzes','energia',false,'sala'],['luzes','energia',false,'cozinha'],['luzes','energia',false,'banheiro'],['luzes','intensidade',10,'quarto'],['cortinas','posicao',0,'sala'],['cortinas','posicao',0,'quarto'],['ar','setpoint',24],['forno','energia',false]]},
+  sair:{nome:'Sair de casa', cmds:[...Object.keys(COMODOS).map(c => ['luzes','energia',false,c]),['ar','energia',false],['forno','energia',false],['chuveiro','energia',false],['banheira','encher',false],['cortinas','posicao',0,'sala'],['cortinas','posicao',0,'quarto']]}
+};
+function ativarCena(id){
+  const cena = CENAS[id];
+  logMsg('ev', 'cena', {cena: cena.nome, comandos: cena.cmds.length});
+  cena.cmds.forEach(([d, a, v, c]) => enviar(d, a, v, c));
+  toast(`Cena “${cena.nome}” ativada · ${cena.cmds.length} comandos enviados`, 'ok');
+}
+
+/* ---------- 4) SIMULADOR DO HUB (dados fictícios) ---------- */
+const rnd = (a) => (Math.random() - .5) * a;
+const aprox = (atual, alvo, k) => atual + (alvo - atual) * k;
+let tick = 0;
+
+function evento(msg){ receber('casa/hub/evento', {tipo:'evento', mensagem:msg, ts:new Date().toISOString()}); }
+
+function simular(){
+  tick++;
+  const agora = new Date();
+  const h = agora.getHours() + agora.getMinutes() / 60;
+  const sim = gateway.modo === 'simulacao';
+
+  // Clima externo e luz do sol pela hora do dia
+  S.ext.temp = 24 + 8 * Math.max(0, Math.sin((h - 6) / 12 * Math.PI)) + rnd(.2);
+  if(sim){
+    const sol = Math.max(0, Math.sin((h - 6) / 12 * Math.PI));
+    S.ext.lux = Math.round(sol * 900 + 5 + rnd(10));
+
+    // Ar-condicionado
+    const ar = S.ar;
+    if(ar.ligado && ar.modo !== 'ventilar') ar.temp = aprox(ar.temp, ar.setpoint, .035);
+    else ar.temp = aprox(ar.temp, S.ext.temp - 3, .008);
+    ar.temp += rnd(.06);
+    ar.umid = aprox(ar.umid, ar.ligado ? 50 : 63, .02) + rnd(.3);
+
+    // Água
+    const ch = S.chuveiro;
+    ch.temp = ch.ligado ? aprox(ch.temp, ch.alvo, .25) : aprox(ch.temp, 24, .1);
+    const ba = S.banheira;
+    if(ba.enchendo){
+      ba.nivel = Math.min(100, ba.nivel + 1.5);
+      ba.temp = aprox(ba.temp, ba.alvo, .12);
+      if(ba.nivel >= 100){ ba.enchendo = false; evento('Banheira cheia: válvula fechada automaticamente'); }
+    } else if(ba.nivel > 0) ba.temp = aprox(ba.temp, 26, .003);
+
+    // Forno
+    const fo = S.forno;
+    if(fo.ligado){
+      fo.temp = Math.min(fo.temp + 6, aprox(fo.temp, fo.alvo, .07)) + rnd(.4);
+      if(!fo.preaquecido && fo.temp >= fo.alvo - 3){ fo.preaquecido = true; evento(`Forno pré-aquecido a ${fo.alvo} °C`); }
+    } else fo.temp = aprox(fo.temp, 25, .015);
+
+    // Cortinas (motor)
+    for(const c in S.cortinas){
+      const ct = S.cortinas[c];
+      if(ct.pos !== ct.alvo) ct.pos += Math.sign(ct.alvo - ct.pos) * Math.min(5, Math.abs(ct.alvo - ct.pos));
+    }
+
+    // Sensor de presença da garagem (chegada simulada a cada ~45 s)
+    if(Math.random() < 0.022) detectarPresenca();
+  }
+
+  // Timer do forno
+  if(S.forno.fim && Date.now() >= S.forno.fim){
+    S.forno.fim = 0; S.forno.timer = 0;
+    enviar('forno', 'energia', false);
+    evento('Timer do forno encerrado: forno desligado');
+  }
+
+  // Luz da garagem: apaga 30 s depois da última detecção
+  const g = S.luzes.garagem;
+  if(g.desligaEm && Date.now() > g.desligaEm){
+    g.desligaEm = 0; g.presenca = false; g.on = false;
+    logMsg('in', 'casa/hub/telemetria', {tipo:'evento_local', mensagem:'Garagem sem movimento há 30 s: luz desligada'});
+  }
+
+  // Programação das cortinas
+  const hm = horaAtual();
+  if(S.agenda.ativo && hm !== S.agenda.ultimo && (hm === S.agenda.abrir || hm === S.agenda.fechar)){
+    S.agenda.ultimo = hm;
+    const abrir = hm === S.agenda.abrir;
+    for(const c in S.cortinas) S.cortinas[c].alvo = abrir ? 100 : 0;
+    evento(abrir ? `Programação: cortinas abrindo (${hm})` : `Programação: cortinas fechando (${hm})`);
+  }
+
+  // Energia
+  const p = potencia();
+  S.energiaHoje += p / 3600000;
+  S.hist.push(S.ar.temp); if(S.hist.length > 120) S.hist.shift();
+
+  // Telemetria periódica (o firmware faz o mesmo a cada 3 s)
+  if(sim && tick % 3 === 0) receber('casa/hub/telemetria', telemetria());
+  render();
+}
+
+function detectarPresenca(){
+  const g = S.luzes.garagem;
+  const quem = ['Carro placa BRA-2E19','Carro placa RIO-4F22','Pessoa a pé','Moto placa SPX-7H31'][Math.floor(Math.random() * 4)];
+  g.presenca = true; g.ultimo = {quem, quando:new Date()};
+  if(g.auto){ g.on = true; g.desligaEm = Date.now() + 30000; }
+  evento(`Presença na garagem: ${quem}${g.auto ? ' · luz da garagem acionada' : ''}`);
+}
+
+function telemetria(){
+  return {tipo:'telemetria', temp:+S.ar.temp.toFixed(1), umid:Math.round(S.ar.umid), lux:S.ext.lux,
+    presenca_garagem:S.luzes.garagem.presenca, forno_temp:Math.round(S.forno.temp),
+    chuveiro_temp:+S.chuveiro.temp.toFixed(1), banheira_nivel:Math.round(S.banheira.nivel),
+    banheira_temp:+S.banheira.temp.toFixed(1), cortina_sala:S.cortinas.sala.pos, cortina_quarto:S.cortinas.quarto.pos,
+    potencia_w:potencia(), hora:horaAtual()};
+}
+
+function potencia(){
+  let p = 85; // standby
+  const ar = S.ar;
+  if(ar.ligado) p += ar.modo === 'ventilar' ? 120 : Math.round(500 + Math.min(1, Math.abs(ar.temp - ar.setpoint) / 3) * 900);
+  for(const c in S.luzes){ const L = S.luzes[c]; if(L.on) p += Math.round(12 * L.int / 100); }
+  if(S.chuveiro.ligado) p += 5500;
+  if(S.banheira.enchendo) p += 3000;
+  if(S.forno.ligado) p += S.forno.temp < S.forno.alvo - 3 ? 2400 : 900;
+  for(const c in S.cortinas) if(S.cortinas[c].pos !== S.cortinas[c].alvo) p += 35;
+  return p;
+}
+
+/* ---------- 5) INTERFACE ---------- */
+const horaAtual = () => new Date().toTimeString().slice(0, 5);
+const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
+
+function montarPlanta(){
+  const R = {sala:[10,10,250,180], cozinha:[260,10,160,180], quarto:[420,10,170,180], banheiro:[10,190,150,160], garagem:[160,190,430,160]};
+  let s = '<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".95"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs>';
+  for(const c in R){
+    const [x, y, w, hh] = R[c];
+    s += `<g class="room" data-c="${c}">
+      <rect class="base" x="${x}" y="${y}" width="${w}" height="${hh}" fill="#151d28" stroke="#2c3849" stroke-width="2"/>
+      <ellipse id="gl-${c}" cx="${x + w / 2}" cy="${y + hh / 2}" rx="${w * .6}" ry="${hh * .6}" fill="url(#glow)" opacity="0"/>
+      <text x="${x + 14}" y="${y + 24}" font-weight="600">${COMODOS[c]}</text>
+      <text class="t2" id="pt-${c}" x="${x + 14}" y="${y + 42}"></text>
+      <text class="t2" id="pl-${c}" x="${x + 14}" y="${y + 58}"></text>
+    </g>`;
+  }
+  // janelas com cortina (sala e quarto, parede superior)
+  s += '<rect x="60" y="6" width="150" height="8" rx="2" fill="#5aa0ff"/><rect id="cw-sala" x="60" y="6" width="0" height="8" fill="#c9b38f"/>';
+  s += '<rect x="440" y="6" width="130" height="8" rx="2" fill="#5aa0ff"/><rect id="cw-quarto" x="440" y="6" width="0" height="8" fill="#c9b38f"/>';
+  // portas
+  s += '<rect x="300" y="346" width="200" height="8" fill="#0b0f15"/><text class="t2" x="400" y="342" text-anchor="middle">portão</text>';
+  // carro (aparece com presença)
+  s += '<g id="car" opacity="0" style="transition:opacity .4s"><rect x="340" y="265" width="120" height="50" rx="14" fill="#4f8cff"/><rect x="362" y="272" width="76" height="20" rx="6" fill="#9ec2ff"/><circle cx="365" cy="318" r="9" fill="#111"/><circle cx="435" cy="318" r="9" fill="#111"/></g>';
+  // sensor PIR
+  s += '<circle id="pir" cx="572" cy="206" r="6" fill="#2a3444"/><text class="t2" x="562" y="226" text-anchor="end">sensor PIR</text>';
+  $('#planta').innerHTML = s;
+  $$('#planta .room').forEach(g => g.addEventListener('click', () => {
+    const c = g.dataset.c; enviar('luzes', 'energia', !S.luzes[c].on, c);
+  }));
+}
+
+function montarLuzes(){
+  $('#lights').innerHTML = Object.keys(COMODOS).map(c => `
+    <div class="light" data-c="${c}">
+      <div class="bulb" id="bu-${c}"></div>
+      <div><b>${COMODOS[c]}</b><div class="mut" id="ls-${c}">—</div></div>
+      <label class="sw"><input type="checkbox" id="lo-${c}"><span></span></label>
+      <input type="range" min="5" max="100" step="5" id="li-${c}">
+      <div class="pct" id="lp-${c}">--</div>
+      ${c === 'garagem' ? `<div class="garage-extra">
+        <label class="sw" style="transform:scale(.85)"><input type="checkbox" id="gAuto"><span></span></label> Acender automaticamente ao detectar chegada
+        <span class="tag" id="gUlt" style="margin-left:auto">Nenhuma detecção</span>
+        <button class="btn sm" id="gSim" title="Simula o sensor PIR do circuito detectando movimento">Simular chegada</button></div>` : ''}
+    </div>`).join('');
+  for(const c in COMODOS){
+    $(`#lo-${c}`).addEventListener('change', e => enviar('luzes', 'energia', e.target.checked, c));
+    $(`#li-${c}`).addEventListener('input', e => { $(`#lp-${c}`).textContent = e.target.value + '%'; });
+    $(`#li-${c}`).addEventListener('change', e => enviar('luzes', 'intensidade', +e.target.value, c));
+  }
+  $('#gAuto').addEventListener('change', e => enviar('luzes', 'sensor_auto', e.target.checked, 'garagem'));
+  $('#gSim').addEventListener('click', () => { detectarPresenca(); render(); });
+}
+
+function montarCortinas(){
+  $('#curtains').innerHTML = Object.keys(CORTINAS).map(c => `
+    <div class="sec"><div class="curtain">
+      <div class="win" id="wn-${c}"><div class="cl" id="cl-${c}"></div><div class="cr" id="cr-${c}"></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <div class="row"><b>${CORTINAS[c]}</b><span class="mut" id="cs-${c}" style="margin-left:auto">--</span></div>
+        <input type="range" min="0" max="100" step="10" id="ci-${c}">
+        <div class="row"><button class="btn sm" data-ct="${c}" data-v="100">Abrir</button><button class="btn sm" data-ct="${c}" data-v="50">Meio</button><button class="btn sm" data-ct="${c}" data-v="0">Fechar</button></div>
+      </div></div></div>`).join('');
+  for(const c in CORTINAS) $(`#ci-${c}`).addEventListener('change', e => enviar('cortinas', 'posicao', +e.target.value, c));
+  $$('[data-ct]').forEach(b => b.addEventListener('click', () => enviar('cortinas', 'posicao', +b.dataset.v, b.dataset.ct)));
+}
+
+function setVal(el, v){ if(document.activeElement !== el) el.value = v; }
+function setChk(el, v){ el.checked = v; }
+
+function render(){
+  const ar = S.ar, fo = S.forno, ch = S.chuveiro, ba = S.banheira, g = S.luzes.garagem;
+  // KPIs
+  $('#kTemp').innerHTML = `${fmt(ar.temp)}<small> °C</small>`;
+  $('#kUmid').innerHTML = `${Math.round(ar.umid)}<small> %</small>`;
+  $('#kUmidS').textContent = ar.umid > 65 ? 'Úmido' : ar.umid < 40 ? 'Seco' : 'Confortável';
+  $('#kExt').innerHTML = `${fmt(S.ext.temp)}<small> °C</small>`;
+  $('#kLux').innerHTML = `${S.ext.lux}<small> lux</small>`;
+  const p = potencia();
+  $('#kPot').innerHTML = `${p.toLocaleString('pt-BR')}<small> W</small>`;
+  $('#kEn').textContent = `Hoje: ${fmt(S.energiaHoje, 2)} kWh · ≈ R$ ${fmt(S.energiaHoje * 0.92, 2)}`;
+  const ativos = [ar.ligado, ...Object.values(S.luzes).map(l => l.on), ch.ligado, ba.enchendo, fo.ligado,
+    ...Object.values(S.cortinas).map(c => c.pos > 0)].filter(Boolean).length;
+  $('#kAtivos').innerHTML = `${ativos}<small> / 11</small>`;
+  $('#kAlert').textContent = fo.ligado && fo.temp > 200 ? '⚠ Forno muito quente' : ch.ligado && ch.temp > 43 ? '⚠ Água muito quente' : 'Tudo funcionando';
+
+  // Ar
+  setChk($('#arOn'), ar.ligado);
+  $('#arTemp').innerHTML = `${fmt(ar.temp)}<small>°C</small>`;
+  $('#arSet').textContent = `${ar.setpoint} °C`;
+  const dif = ar.temp - ar.setpoint;
+  const st = !ar.ligado ? ['Desligado', ''] : ar.modo === 'ventilar' ? ['Ventilando', 'cool'] : Math.abs(dif) < .4 ? ['Temperatura atingida', 'ok'] : dif > 0 ? ['Resfriando', 'cool'] : ['Aquecendo', 'hot'];
+  $('#arStatus').textContent = st[0]; $('#arStatus').className = 'tag ' + st[1];
+  $$('#arModo button').forEach(b => b.classList.toggle('on', b.dataset.v === ar.modo));
+  $$('#arVent button').forEach(b => b.classList.toggle('on', b.dataset.v === ar.vent));
+  $('#cardAr').style.opacity = ar.ligado ? 1 : .75;
+  if(S.hist.length > 1){
+    const min = Math.min(...S.hist, ar.setpoint) - .3, max = Math.max(...S.hist, ar.setpoint) + .3;
+    const y = v => 56 - (v - min) / (max - min) * 52;
+    const pts = S.hist.map((v, i) => `${(i / 119 * 300).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    $('#arSpark').innerHTML = `<line x1="0" x2="300" y1="${y(ar.setpoint)}" y2="${y(ar.setpoint)}" stroke="#2ecc8f" stroke-dasharray="4 4" stroke-width="1"/>
+      <polyline points="${pts}" fill="none" stroke="#47b8ff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <text x="298" y="${y(ar.setpoint) - 4}" fill="#2ecc8f" font-size="10" text-anchor="end">alvo ${ar.setpoint}°</text>`;
+  }
+
+  // Luzes + planta
+  for(const c in COMODOS){
+    const L = S.luzes[c];
+    setChk($(`#lo-${c}`), L.on);
+    setVal($(`#li-${c}`), L.int);
+    $(`#lp-${c}`).textContent = L.on ? L.int + '%' : 'off';
+    $(`#bu-${c}`).style.background = L.on ? `rgba(255,211,107,${.25 + L.int / 133})` : '#2a3444';
+    $(`#bu-${c}`).style.boxShadow = L.on ? `0 0 ${6 + L.int / 5}px rgba(255,211,107,.7)` : 'none';
+    $(`#ls-${c}`).textContent = L.on ? `Acesa · ${Math.round(12 * L.int / 100)} W` : 'Apagada';
+    $(`#gl-${c}`).setAttribute('opacity', L.on ? (L.int / 100 * .55).toFixed(2) : 0);
+    const t = c === 'cozinha' ? ar.temp + (fo.temp - 25) / 60 : c === 'banheiro' && (ch.ligado || ba.nivel > 0) ? ar.temp + 1.8 : c === 'garagem' ? (ar.temp + S.ext.temp) / 2 : ar.temp + (c === 'quarto' ? -.4 : 0);
+    $(`#pt-${c}`).textContent = `🌡 ${fmt(t)} °C`;
+    $(`#pl-${c}`).textContent = L.on ? `💡 ${L.int}%` : '💡 apagada';
+  }
+  $('#ls-garagem').textContent += g.auto ? ' · sensor ativo' : ' · sensor manual';
+  setChk($('#gAuto'), g.auto);
+  if(g.ultimo) $('#gUlt').textContent = `Última: ${g.ultimo.quem} às ${g.ultimo.quando.toTimeString().slice(0, 5)}`;
+  $('#tagPresenca').textContent = g.presenca ? 'Garagem: movimento detectado' : 'Garagem: sem movimento';
+  $('#tagPresenca').className = 'tag ' + (g.presenca ? 'warn' : '');
+  $('#car').setAttribute('opacity', g.presenca ? 1 : 0);
+  $('#pir').setAttribute('fill', g.presenca ? '#f5a524' : '#2a3444');
+
+  // Cortinas
+  const noite = S.ext.lux < 50;
+  for(const c in CORTINAS){
+    const ct = S.cortinas[c];
+    setVal($(`#ci-${c}`), ct.alvo);
+    $(`#cs-${c}`).textContent = ct.pos === ct.alvo ? `${ct.pos}% aberta` : `movendo… ${ct.pos}% → ${ct.alvo}%`;
+    const fechado = (100 - ct.pos) / 2;
+    $(`#cl-${c}`).style.width = fechado + '%'; $(`#cr-${c}`).style.width = fechado + '%';
+    $(`#wn-${c}`).classList.toggle('night', noite);
+    $(`#cw-${c}`).setAttribute('width', (c === 'sala' ? 150 : 130) * (100 - ct.pos) / 100);
+  }
+  setChk($('#agAtivo'), S.agenda.ativo);
+  setVal($('#agAbrir'), S.agenda.abrir); setVal($('#agFechar'), S.agenda.fechar);
+  const hm = horaAtual();
+  const prox = !S.agenda.ativo ? 'Programação desligada' : (hm < S.agenda.abrir || hm >= S.agenda.fechar) ? `Abrem às ${S.agenda.abrir}` : `Fecham às ${S.agenda.fechar}`;
+  $('#cortProx').textContent = prox;
+
+  // Banheiro
+  $('#chTemp').textContent = `${fmt(ch.temp)}°C`;
+  $('#chBtn').textContent = ch.ligado ? 'Fechar água' : 'Abrir água';
+  $('#chStatus').textContent = ch.ligado ? 'Água correndo' : 'Fechado'; $('#chStatus').className = 'tag ' + (ch.ligado ? 'cool' : '');
+  setVal($('#chAlvo'), ch.alvo); $('#chAlvoTxt').textContent = `${ch.alvo} °C`;
+  $('#baNivel').textContent = Math.round(ba.nivel); $('#baTemp').textContent = fmt(ba.temp);
+  $('#baBar').style.width = ba.nivel + '%';
+  $('#baBtn').textContent = ba.enchendo ? 'Parar' : ba.nivel >= 100 ? 'Esvaziar' : 'Encher';
+  $('#baStatus').textContent = ba.enchendo ? 'Enchendo' : ba.nivel >= 100 ? 'Cheia' : ba.nivel > 0 ? 'Parcial' : 'Vazia';
+  $('#baStatus').className = 'tag ' + (ba.enchendo ? 'cool' : ba.nivel >= 100 ? 'ok' : '');
+  setVal($('#baAlvo'), ba.alvo); $('#baAlvoTxt').textContent = `${ba.alvo} °C`;
+  $('#aguaFlow').textContent = `Água: ${(ch.ligado ? 9 : 0) + (ba.enchendo ? 14 : 0)} L/min`;
+
+  // Forno
+  setChk($('#foOn'), fo.ligado);
+  $('#foTemp').textContent = Math.round(fo.temp);
+  $('#foAlvo').textContent = `${fo.alvo} °C`;
+  $('#foArc').setAttribute('stroke-dasharray', `${Math.min(1, fo.temp / 280) * 198} 264`);
+  const fs = !fo.ligado ? (fo.temp > 50 ? ['Esfriando', 'warn'] : ['Desligado', '']) : fo.preaquecido ? ['Pronto · mantendo', 'ok'] : ['Pré-aquecendo', 'hot'];
+  $('#foStatus').textContent = fs[0]; $('#foStatus').className = 'tag ' + fs[1];
+  $$('#foTimers button').forEach(b => b.classList.toggle('on', +b.dataset.t === fo.timer && fo.ligado));
+  if(fo.fim){
+    const r = Math.max(0, fo.fim - Date.now());
+    $('#foRest').textContent = `${String(Math.floor(r / 60000)).padStart(2, '0')}:${String(Math.floor(r / 1000) % 60).padStart(2, '0')}`;
+    $('#foBar').style.width = (100 - r / (fo.timer * 600)) + '%';
+  } else { $('#foRest').textContent = fo.ligado ? 'Sem timer' : '—'; $('#foBar').style.width = '0'; }
+}
+
+/* ---------- Log e notificações ---------- */
+function logMsg(tipo, topico, msg){
+  const box = tipo === 'out' ? $('#logOut') : $('#logIn');
+  const json = JSON.stringify(msg);
+  const e = document.createElement('div');
+  e.className = 'e ' + tipo;
+  e.innerHTML = `<span class="tm">${new Date().toTimeString().slice(0, 8)}</span><div><div class="tp">${topico}</div><code></code></div>${tipo === 'out' ? '<button class="cp" title="Copiar JSON">copiar</button>' : '<span></span>'}`;
+  e.querySelector('code').textContent = json;
+  const cp = e.querySelector('.cp');
+  if(cp) cp.onclick = () => { navigator.clipboard.writeText(json); cp.textContent = 'copiado!'; setTimeout(() => cp.textContent = 'copiar', 1200); };
+  box.prepend(e);
+  while(box.children.length > 80) box.lastChild.remove();
+}
+function toast(txt, tipo = ''){
+  const t = document.createElement('div'); t.className = 'toast ' + tipo; t.textContent = txt;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 4500);
+}
+function atualizarConexao(){
+  const real = gateway.modo !== 'simulacao';
+  $('#connDot').classList.toggle('on', real);
+  $('#connTxt').textContent = gateway.modo === 'serial' ? 'Conectado ao hub ESP32 (USB · 115200)'
+    : gateway.modo === 'mqtt' ? 'Conectado via MQTT (Wi-Fi)' : 'Modo simulação · hub virtual';
+  $('#btnSerial').textContent = gateway.modo === 'serial' ? '✅ ESP32 conectado (USB)'
+    : gateway.modo === 'mqtt' ? '✅ Conectado via MQTT' : '🔌 Conectar ESP32 (USB)';
+}
+function relogio(){
+  const d = new Date();
+  $('#clk').textContent = d.toTimeString().slice(0, 8);
+  $('#dt').textContent = d.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long'});
+}
+
+/* ---------- Eventos dos controles ---------- */
+function ligarEventos(){
+  $('#arOn').onchange = e => enviar('ar', 'energia', e.target.checked);
+  $('#arMenos').onclick = () => S.ar.setpoint > 16 && enviar('ar', 'setpoint', S.ar.setpoint - 1);
+  $('#arMais').onclick = () => S.ar.setpoint < 30 && enviar('ar', 'setpoint', S.ar.setpoint + 1);
+  $$('#arModo button').forEach(b => b.onclick = () => enviar('ar', 'modo', b.dataset.v));
+  $$('#arVent button').forEach(b => b.onclick = () => enviar('ar', 'ventilacao', b.dataset.v));
+  $('#luzesTodas').onclick = () => Object.keys(COMODOS).forEach(c => S.luzes[c].on && enviar('luzes', 'energia', false, c));
+
+  $('#chBtn').onclick = () => enviar('chuveiro', 'energia', !S.chuveiro.ligado);
+  $('#chAlvo').oninput = e => $('#chAlvoTxt').textContent = e.target.value + ' °C';
+  $('#chAlvo').onchange = e => enviar('chuveiro', 'temperatura', +e.target.value);
+  $('#baBtn').onclick = () => S.banheira.enchendo ? enviar('banheira', 'encher', false) : S.banheira.nivel >= 100 ? enviar('banheira', 'esvaziar', true) : enviar('banheira', 'encher', true);
+  $('#baAlvo').oninput = e => $('#baAlvoTxt').textContent = e.target.value + ' °C';
+  $('#baAlvo').onchange = e => enviar('banheira', 'temperatura', +e.target.value);
+
+  $('#foOn').onchange = e => enviar('forno', 'energia', e.target.checked);
+  $('#foMenos').onclick = () => S.forno.alvo > 50 && enviar('forno', 'temperatura', S.forno.alvo - 10);
+  $('#foMais').onclick = () => S.forno.alvo < 280 && enviar('forno', 'temperatura', S.forno.alvo + 10);
+  $$('#foTimers button').forEach(b => b.onclick = () => enviar('forno', 'timer', +b.dataset.t));
+
+  $('#agAtivo').onchange = e => enviar('cortinas', 'agenda', {ativo:e.target.checked, abrir:S.agenda.abrir, fechar:S.agenda.fechar});
+  $('#agSalvar').onclick = () => { enviar('cortinas', 'agenda', {ativo:S.agenda.ativo, abrir:$('#agAbrir').value, fechar:$('#agFechar').value}); toast('Horário das cortinas salvo no hub', 'ok'); };
+
+  $$('[data-cena]').forEach(b => b.onclick = () => ativarCena(b.dataset.cena));
+  $('#btnSerial').onclick = () => gateway.modo === 'simulacao' && gateway.conectarSerial();
+  $('#logLimpar').onclick = () => { $('#logOut').innerHTML = ''; $('#logIn').innerHTML = ''; };
+}
+
+/* ---------- Início ---------- */
+montarPlanta(); montarLuzes(); montarCortinas(); ligarEventos();
+for(let i = 0; i < 60; i++){ S.ar.temp = aprox(S.ar.temp, S.ar.setpoint, .01) + rnd(.05); S.hist.push(S.ar.temp); }
+relogio(); simular();
+setInterval(relogio, 1000);
+setInterval(simular, 1000);
+logMsg('in', 'casa/hub/status', {tipo:'status', hub:'ESP32-LUMEN-01', firmware:'1.0.0', online:true, modo:'simulacao'});
+const urlMqtt = new URLSearchParams(location.search).get('mqtt');
+if(urlMqtt) gateway.conectarMQTT(urlMqtt);
+</script>
+</body>
+</html>

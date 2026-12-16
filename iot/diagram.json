@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "author": "Lumen Home",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+
+    { "type": "wokwi-dht22", "id": "dht", "top": -124.5, "left": -244.2, "attrs": { "temperature": "26.5", "humidity": "61" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": -188.8, "left": -40, "attrs": {} },
+    { "type": "wokwi-pir-motion-sensor", "id": "pir", "top": -149.6, "left": 165.4, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 150, "left": -230, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-servo", "id": "servoSala", "top": 300, "left": -260, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servoQuarto", "top": 400, "left": -260, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "rele", "top": 320, "left": 40, "attrs": {} },
+
+    { "type": "wokwi-led", "id": "ledSala", "top": -30, "left": 330, "attrs": { "color": "yellow", "label": "Sala" } },
+    { "type": "wokwi-led", "id": "ledCozinha", "top": -30, "left": 380, "attrs": { "color": "yellow", "label": "Cozinha" } },
+    { "type": "wokwi-led", "id": "ledQuarto", "top": -30, "left": 430, "attrs": { "color": "yellow", "label": "Quarto" } },
+    { "type": "wokwi-led", "id": "ledBanheiro", "top": -30, "left": 480, "attrs": { "color": "yellow", "label": "Banheiro" } },
+    { "type": "wokwi-led", "id": "ledGaragem", "top": -30, "left": 530, "attrs": { "color": "white", "label": "Garagem" } },
+    { "type": "wokwi-led", "id": "ledAr", "top": 130, "left": 330, "attrs": { "color": "blue", "label": "Ar" } },
+    { "type": "wokwi-led", "id": "ledForno", "top": 130, "left": 380, "attrs": { "color": "red", "label": "Forno" } },
+    { "type": "wokwi-led", "id": "ledAquecedor", "top": 130, "left": 430, "attrs": { "color": "orange", "label": "Aquecedor" } },
+
+    { "type": "wokwi-resistor", "id": "r1", "top": 40, "left": 310, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r2", "top": 40, "left": 360, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r3", "top": 40, "left": 410, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r4", "top": 40, "left": 460, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r5", "top": 40, "left": 510, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r6", "top": 200, "left": 310, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r7", "top": 200, "left": 360, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r8", "top": 200, "left": 410, "rotate": 90, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:15", "green", [] ],
+
+    [ "ldr:VCC", "esp:3V3", "red", [] ],
+    [ "ldr:GND", "esp:GND.1", "black", [] ],
+    [ "ldr:AO", "esp:34", "purple", [] ],
+
+    [ "pir:VCC", "esp:5V", "red", [] ],
+    [ "pir:GND", "esp:GND.2", "black", [] ],
+    [ "pir:OUT", "esp:27", "orange", [] ],
+
+    [ "buzzer:1", "esp:GND.1", "black", [] ],
+    [ "buzzer:2", "esp:25", "magenta", [] ],
+
+    [ "servoSala:V+", "esp:5V", "red", [] ],
+    [ "servoSala:GND", "esp:GND.1", "black", [] ],
+    [ "servoSala:PWM", "esp:13", "blue", [] ],
+    [ "servoQuarto:V+", "esp:5V", "red", [] ],
+    [ "servoQuarto:GND", "esp:GND.1", "black", [] ],
+    [ "servoQuarto:PWM", "esp:14", "blue", [] ],
+
+    [ "rele:VCC", "esp:5V", "red", [] ],
+    [ "rele:GND", "esp:GND.2", "black", [] ],
+    [ "rele:IN", "esp:26", "cyan", [] ],
+
+    [ "esp:4", "r1:1", "gold", [] ],   [ "r1:2", "ledSala:A", "gold", [] ],      [ "ledSala:C", "esp:GND.3", "black", [] ],
+    [ "esp:16", "r2:1", "gold", [] ],  [ "r2:2", "ledCozinha:A", "gold", [] ],   [ "ledCozinha:C", "esp:GND.3", "black", [] ],
+    [ "esp:17", "r3:1", "gold", [] ],  [ "r3:2", "ledQuarto:A", "gold", [] ],    [ "ledQuarto:C", "esp:GND.3", "black", [] ],
+    [ "esp:5", "r4:1", "gold", [] ],   [ "r4:2", "ledBanheiro:A", "gold", [] ],  [ "ledBanheiro:C", "esp:GND.3", "black", [] ],
+    [ "esp:18", "r5:1", "white", [] ], [ "r5:2", "ledGaragem:A", "white", [] ],  [ "ledGaragem:C", "esp:GND.3", "black", [] ],
+    [ "esp:23", "r6:1", "blue", [] ],  [ "r6:2", "ledAr:A", "blue", [] ],        [ "ledAr:C", "esp:GND.2", "black", [] ],
+    [ "esp:19", "r7:1", "red", [] ],   [ "r7:2", "ledForno:A", "red", [] ],      [ "ledForno:C", "esp:GND.2", "black", [] ],
+    [ "esp:21", "r8:1", "orange", [] ],[ "r8:2", "ledAquecedor:A", "orange", [] ],[ "ledAquecedor:C", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
